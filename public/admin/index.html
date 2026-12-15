@@ -157,7 +157,7 @@
     t.textContent = msg;
     t.className = kind;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.add('hidden'), kind === 'error' ? 6000 : 3000);
+    toastTimer = setTimeout(() => t.classList.add('hidden'), kind === 'error' ? 15000 : 3000);
   }
 
   async function api(path, opts = {}) {
@@ -168,6 +168,7 @@
     let data = null;
     try { data = await res.json(); } catch { /* empty */ }
     if (!res.ok) {
+      if (data && data.detail) console.warn('Server detail:', data.detail, data.seen);
       const err = new Error((data && data.error) || ('Request failed (' + res.status + ')'));
       err.status = res.status;
       throw err;

@@ -1,5 +1,5 @@
 // POST /api/admin/upload?filename=banner.png   body: raw image bytes
-import { queryOf, readBody, requireAdmin, sendJson } from '../../lib/http.js';
+import { queryOf, readBody, requireAdmin, sendJson, storageError } from '../../lib/http.js';
 import { uploadImage } from '../../lib/store.js';
 
 const TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
@@ -21,6 +21,6 @@ export default async function handler(req, res) {
   } catch (err) {
     if (err.status === 413) return sendJson(res, 413, { error: 'Image is larger than 4 MB.' });
     console.error(err);
-    return sendJson(res, 500, { error: 'Upload failed. Is the Blob store connected?' });
+    return sendJson(res, 500, storageError(err));
   }
 }
