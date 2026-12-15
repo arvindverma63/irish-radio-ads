@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>irishradio.org · Ads admin</title>
+<style>
+  :root {
+    --bg: #0A1A0A; --card: #142814; --ad: #0D2B0D; --line: #2E4A2E;
+    --primary: #2E7D32; --primary-hi: #388E3C; --accent: #FFD700;
+    --fg: #FFFFFF; --muted: #7CB87C; --danger: #EF4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  header .logo { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--accent);
+                 display: grid; place-items: center; font-size: 22px; }
+  header h1 { font-size: 20px; margin: 0; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  header .spacer { flex: 1; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+  input[type=text], input[type=url], input[type=password] {
+    width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--fg); font: inherit; }
+  input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: transparent;
+           color: var(--fg); padding: 9px 14px; cursor: pointer; }
+  button:hover { border-color: var(--primary); }
+  button.primary { background: var(--primary); border-color: var(--primary); font-weight: 600; }
+  button.primary:hover { background: var(--primary-hi); }
+  button.danger { color: var(--danger); }
+  button.danger:hover { border-color: var(--danger); }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  .hidden { display: none !important; }
+
+  .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 18px; text-align: center;
+          color: var(--muted); cursor: pointer; }
+  .drop.over { border-color: var(--accent); color: var(--fg); }
+  .previews { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+  .preview { background: var(--ad); border: 1px solid var(--primary); border-radius: 10px; overflow: hidden; }
+  .preview .tag { font-size: 9px; letter-spacing: 1.5px; color: var(--muted); text-align: center; padding: 6px 0 4px; }
+  .preview img { display: block; width: 100%; object-fit: cover; }
+  .preview.top img { height: 90px; }
+  .preview.bottom img { height: 130px; }
+  .preview-cap { font-size: 12px; color: var(--muted); }
+  .phone { max-width: 360px; }
+
+  .ad { display: grid; grid-template-columns: 180px 1fr; gap: 14px; align-items: start;
+        padding: 12px 0; border-top: 1px solid var(--line); }
+  .ad:first-of-type { border-top: 0; }
+  .ad img { width: 180px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); background: var(--ad); }
+  .ad .title { font-weight: 600; }
+  .ad a { color: var(--muted); font-size: 13px; word-break: break-all; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 2px 8px;
+           border-radius: 999px; margin-left: 6px; vertical-align: 2px; }
+  .badge.live { background: var(--accent); color: var(--bg); }
+  .badge.off { background: var(--line); color: var(--muted); }
+  .ad .row { margin-top: 8px; }
+  .ad button { padding: 5px 10px; font-size: 13px; }
+  @media (max-width: 560px) { .ad { grid-template-columns: 1fr; } .ad img { width: 100%; height: 80px; } }
+
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 10px 16px;
+           border-radius: 8px; background: #111; border: 1px solid var(--line); max-width: 90vw; }
+  #toast.error { border-color: var(--danger); color: #fecaca; }
+  #toast.ok { border-color: var(--primary); }
+  .empty { color: var(--muted); padding: 8px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">☘</div>
+    <div>
+      <h1>Ads admin</h1>
+      <p>irishradio.org app · changes reach the app within about 5 minutes</p>
+    </div>
+    <div class="spacer"></div>
+    <button id="logout" class="hidden">Log out</button>
+  </header>
+
+  <!-- Login -->
+  <section id="login" class="card">
+    <h2>Log in</h2>
+    <form id="login-form">
+      <label for="password">Admin password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <div class="row" style="margin-top:14px"><button class="primary" type="submit">Log in</button></div>
+    </form>
+  </section>
+
+  <div id="app" class="hidden">
+    <!-- Ad list -->
+    <section class="card">
+      <h2>Ads</h2>
+      <p class="hint" style="margin-top:-6px">The app shows the <b>first ad that is ON</b> (marked LIVE). Use “Show this one” to move an ad to the top.</p>
+      <div id="ads"></div>
+      <div class="row" style="margin-top:12px"><button class="primary" id="new-ad">+ New ad</button></div>
+    </section>
+
+    <!-- Editor -->
+    <section id="editor" class="card hidden">
+      <h2 id="editor-title">New ad</h2>
+      <form id="ad-form">
+        <label>Banner image</label>
+        <div id="drop" class="drop" tabindex="0">
+          <b>Click to choose</b> or drop an image here<br>
+          <span style="font-size:12px">PNG, JPG, WebP or GIF · up to 4 MB · wide images work best (about 1200 × 300)</span>
+        </div>
+        <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden">
+        <p class="hint">Or paste an image URL: <input id="image-url" type="url" placeholder="https://…" style="margin-top:6px"></p>
+
+        <div id="previews" class="previews phone hidden">
+          <div class="preview-cap">How it looks in the app (top banner and bottom card):</div>
+          <div class="preview top"><div class="tag">ADVERTISEMENT</div><img id="pv-top" alt=""></div>
+          <div class="preview bottom"><div class="tag">ADVERTISEMENT</div><img id="pv-bottom" alt=""></div>
+        </div>
+
+        <label for="title">Title (for your reference)</label>
+        <input id="title" type="text" maxlength="120" required placeholder="Murphy's Pub — live music Friday">
+
+        <label for="link">Link (opens when someone taps the ad)</label>
+        <input id="link" type="url" required placeholder="https://example.com">
+
+        <label><input id="active" type="checkbox" checked> Ad is ON</label>
+
+        <div class="row" style="margin-top:16px">
+          <button class="primary" type="submit" id="save">Save ad</button>
+          <button type="button" id="cancel">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
+<div id="toast" class="hidden" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const KEY = 'irishradio-admin-pw';
+  let password = sessionStorage.getItem(KEY) || '';
+  let ads = [];
+  let editingId = null;   // null = new ad
+  let pendingFile = null; // File chosen but not uploaded yet
+  let previewObjectUrl = null;
+
+  // ── helpers ────────────────────────────────────────────────
+  let toastTimer;
+  function toast(msg, kind = 'ok') {
+    const t = $('toast');
+    t.textContent = msg;
+    t.className = kind;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.add('hidden'), kind === 'error' ? 6000 : 3000);
+  }
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, {
+      ...opts,
+      headers: { Authorization: 'Bearer ' + password, ...(opts.headers || {}) },
+    });
+    let data = null;
+    try { data = await res.json(); } catch { /* empty */ }
+    if (!res.ok) {
+      const err = new Error((data && data.error) || ('Request failed (' + res.status + ')'));
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  // Images saved as "banners/x.png" live next to /ads.json on this site.
+  const displayUrl = (u) => (/^banners\//.test(u) ? '/' + u : u);
+
+  // ── login ──────────────────────────────────────────────────
+  async function load() {
+    const data = await api('/api/admin/ads');
+    ads = data.ads;
+    $('login').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    $('logout').classList.remove('hidden');
+    render();
+  }
+
+  $('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    password = $('password').value;
+    try {
+      await load();
+      sessionStorage.setItem(KEY, password);
+      $('password').value = '';
+    } catch (err) {
+      password = '';
+      toast(err.message, 'error');
+    }
+  });
+
+  $('logout').addEventListener('click', () => {
+    sessionStorage.removeItem(KEY);
+    location.reload();
+  });
+
+  // ── list ───────────────────────────────────────────────────
+  function render() {
+    const box = $('ads');
+    box.replaceChildren();
+    if (!ads.length) {
+      const p = document.createElement('p');
+      p.className = 'empty';
+      p.textContent = 'No ads yet. The app shows the “Your Ad Here” placeholder.';
+      box.append(p);
+      return;
+    }
+    const liveId = (ads.find((a) => a.isActive) || {}).id;
+    ads.forEach((ad, index) => {
+      const row = document.createElement('div');
+      row.className = 'ad';
+
+      const img = document.createElement('img');
+      img.src = displayUrl(ad.imageUrl);
+      img.alt = '';
+      row.append(img);
+
+      const info = document.createElement('div');
+      const title = document.createElement('div');
+      title.className = 'title';
+      title.textContent = ad.title;
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + (ad.id === liveId ? 'live' : 'off');
+      badge.textContent = ad.id === liveId ? 'LIVE' : ad.isActive ? 'ON · WAITING' : 'OFF';
+      title.append(badge);
+      const link = document.createElement('a');
+      link.href = ad.linkUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = ad.linkUrl;
+
+      const actions = document.createElement('div');
+      actions.className = 'row';
+      const btn = (text, fn, cls) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = text;
+        if (cls) b.className = cls;
+        b.addEventListener('click', fn);
+        actions.append(b);
+      };
+      if (ad.id !== liveId) {
+        btn('Show this one', () => {
+          const next = ads.filter((a) => a.id !== ad.id);
+          next.unshift({ ...ad, isActive: true });
+          save(next, 'Now showing “' + ad.title + '”.');
+        });
+      }
+      btn(ad.isActive ? 'Turn off' : 'Turn on', () => {
+        save(ads.map((a) => (a.id === ad.id ? { ...a, isActive: !a.isActive } : a)),
+             ad.isActive ? 'Ad turned off.' : 'Ad turned on.');
+      });
+      btn('Edit', () => openEditor(ad));
+      if (index > 0) {
+        btn('↑', () => {
+          const next = ads.slice();
+          [next[index - 1], next[index]] = [next[index], next[index - 1]];
+          save(next, 'Order saved.');
+        });
+      }
+      btn('Delete', () => {
+        if (!confirm('Delete “' + ad.title + '”? This removes its uploaded image too.')) return;
+        save(ads.filter((a) => a.id !== ad.id), 'Ad deleted.');
+      }, 'danger');
+
+      info.append(title, link, actions);
+      row.append(info);
+      box.append(row);
+    });
+  }
+
+  async function save(next, okMsg) {
+    try {
+      const data = await api('/api/admin/ads', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ads: next }),
+      });
+      ads = data.ads;
+      render();
+      toast(okMsg);
+      return true;
+    } catch (err) {
+      if (err.status === 401) { sessionStorage.removeItem(KEY); }
+      toast(err.message, 'error');
+      return false;
+    }
+  }
+
+  // ── editor ─────────────────────────────────────────────────
+  function setPreview(src) {
+    $('previews').classList.toggle('hidden', !src);
+    $('pv-top').src = src || '';
+    $('pv-bottom').src = src || '';
+  }
+
+  function openEditor(ad) {
+    editingId = ad ? ad.id : null;
+    pendingFile = null;
+    $('editor-title').textContent = ad ? 'Edit ad' : 'New ad';
+    $('title').value = ad ? ad.title : '';
+    $('link').value = ad ? ad.linkUrl : '';
+    $('active').checked = ad ? ad.isActive : true;
+    $('image-url').value = ad ? ad.imageUrl : '';
+    setPreview(ad ? displayUrl(ad.imageUrl) : '');
+    $('editor').classList.remove('hidden');
+    $('editor').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function closeEditor() {
+    $('editor').classList.add('hidden');
+    $('ad-form').reset();
+    pendingFile = null;
+    setPreview('');
+  }
+
+  function chooseFile(file) {
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) return toast('Use a PNG, JPG, WebP or GIF image.', 'error');
+    if (file.size > 4 * 1024 * 1024) return toast('Image is larger than 4 MB.', 'error');
+    pendingFile = file;
+    $('image-url').value = '';
+    if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+    previewObjectUrl = URL.createObjectURL(file);
+    setPreview(previewObjectUrl);
+  }
+
+  $('new-ad').addEventListener('click', () => openEditor(null));
+  $('cancel').addEventListener('click', closeEditor);
+
+  const drop = $('drop');
+  drop.addEventListener('click', () => $('file').click());
+  drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+  $('file').addEventListener('change', (e) => chooseFile(e.target.files[0]));
+  ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => chooseFile(e.dataTransfer.files[0]));
+  $('image-url').addEventListener('input', (e) => {
+    pendingFile = null;
+    setPreview(e.target.value.trim() ? displayUrl(e.target.value.trim()) : '');
+  });
+
+  $('ad-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const saveBtn = $('save');
+    saveBtn.disabled = true;
+    try {
+      let imageUrl = $('image-url').value.trim();
+      if (pendingFile) {
+        saveBtn.textContent = 'Uploading image…';
+        const up = await api('/api/admin/upload?filename=' + encodeURIComponent(pendingFile.name), {
+          method: 'POST',
+          headers: { 'Content-Type': pendingFile.type },
+          body: pendingFile,
+        });
+        imageUrl = up.url;
+      }
+      if (!imageUrl) { toast('Choose a banner image first.', 'error'); return; }
+
+      saveBtn.textContent = 'Saving…';
+      const fields = {
+        title: $('title').value.trim(),
+        linkUrl: $('link').value.trim(),
+        imageUrl,
+        isActive: $('active').checked,
+      };
+      let next;
+      if (editingId == null) {
+        // New ads go to the top so they show straight away.
+        const id = ads.reduce((m, a) => Math.max(m, a.id), 0) + 1;
+        next = [{ id, ...fields }, ...ads];
+      } else {
+        // A changed image gets a new id so the app counts it as a new ad.
+        const old = ads.find((a) => a.id === editingId);
+        const id = old && old.imageUrl !== imageUrl ? ads.reduce((m, a) => Math.max(m, a.id), 0) + 1 : editingId;
+        next = ads.map((a) => (a.id === editingId ? { id, ...fields } : a));
+      }
+      if (await save(next, editingId == null ? 'Ad added.' : 'Ad updated.')) closeEditor();
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save ad';
+    }
+  });
+
+  // Auto-login for this browser tab.
+  if (password) load().catch(() => { sessionStorage.removeItem(KEY); password = ''; });
+})();
+</script>
+</body>
+</html>

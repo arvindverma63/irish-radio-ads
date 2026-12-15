@@ -1,0 +1,13 @@
+{
+  "name": "irish-radio-ads",
+  "private": true,
+  "type": "module",
+  "description": "Ad feed + upload admin for the irishradio.org app (Vercel)",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@vercel/blob": "2.9.0"
+  }
+}
